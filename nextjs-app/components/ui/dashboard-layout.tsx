@@ -1,7 +1,7 @@
 'use client';
 
 import { ReactNode } from 'react';
-import { Scale, FileText, Activity, Settings, LayoutDashboard, Database, FolderOpen, LogOut, GitCompare, BookOpen, Search, CreditCard, Plug } from 'lucide-react';
+import { Scale, FileText, Activity, Settings, LayoutDashboard, Database, FolderOpen, LogOut, GitCompare, BookOpen, Search, CreditCard, Plug, Shield, Zap } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useUser } from '@/lib/hooks/useUser';
 
@@ -54,6 +54,11 @@ export function DashboardLayout({ children, activeTab, onTabChange }: DashboardL
                     <NavItem onClick={() => router.push('/dashboard/compare')} icon={<GitCompare size={16} />} label="Compare" active={pathname === '/dashboard/compare'} />
                     <NavItem onClick={() => router.push('/dashboard/library')} icon={<BookOpen size={16} />} label="Clause Library" active={pathname === '/dashboard/library'} />
                     <NavItem onClick={() => router.push('/dashboard/search')} icon={<Search size={16} />} label="Search" active={pathname === '/dashboard/search'} />
+
+                    <hr className="my-3" style={{ borderColor: 'var(--border)' }} />
+                    <p className="gazette-label px-3 mb-2" style={{ color: 'var(--accent)' }}>DPDPA Compliance Suite</p>
+                    <NavItem onClick={() => router.push('/dashboard/privacy-audit')} icon={<Shield size={16} />} label="Privacy Gap Audit" active={pathname === '/dashboard/privacy-audit'} />
+                    <NavItem onClick={() => router.push('/dashboard/dpr-triage')} icon={<Zap size={16} />} label="DPR Triage & Jev" active={pathname === '/dashboard/dpr-triage'} />
 
                     <hr className="my-3" style={{ borderColor: 'var(--border)' }} />
                     <p className="gazette-label px-3 mb-2" style={{ color: 'var(--accent)' }}>Administration</p>

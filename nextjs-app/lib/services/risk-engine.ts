@@ -99,7 +99,6 @@ export class RiskEngine {
                 await ragService.ingestDocument(text, filePath);
                 ragIndexed = true;
                 metrics.recordLatency(Date.now() - ragStart, 'rag_ingestion');
-                metrics.recordRetrievalAccuracy(0.92);
                 logs.push({
                     task: 'Indexed document into vector store',
                     role: 'graph_rag',
@@ -179,7 +178,6 @@ export class RiskEngine {
 
                     metrics.recordLatency(Date.now() - clauseStart, 'clause_analysis');
                     metrics.recordRequest(true);
-                    metrics.recordHallucination(false);
 
                     let scenarios: NegotiationScenario[] = [];
                     const riskScore = (analysis.risk_score as number) || 0;

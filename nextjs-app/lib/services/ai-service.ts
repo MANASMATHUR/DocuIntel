@@ -39,14 +39,12 @@ const PROVIDERS: ProviderConfig[] = [
     },
 ];
 
-// Mock response for when all providers fail
-const MOCK_RISK_ANALYSIS = {
-    risk_score: 0.8,
-    severity: "high",
-    rationale: "This clause contains an unlimited indemnity obligation which poses significant financial risk.",
-    recommendation: "Cap the indemnity to 12 months of fees.",
-    redline: "The Supplier's liability shall be limited to the total fees paid in the preceding 12 months."
-};
+export class AIProviderError extends Error {
+    constructor(message: string, public readonly cause?: unknown) {
+        super(message);
+        this.name = 'AIProviderError';
+    }
+}
 
 export class AIService {
     private providers: { client: OpenAI; config: ProviderConfig }[] = [];
@@ -71,7 +69,7 @@ export class AIService {
         }
 
         if (this.providers.length === 0) {
-            console.warn("⚠️  No AI providers available. Using mock mode.");
+            console.warn("⚠️  No AI providers available.");
         }
     }
 
@@ -81,8 +79,7 @@ export class AIService {
     async analyzeClausesBatch(clauses: string[], policy: string = 'Standard commercial terms'): Promise<any[]> {
         if (clauses.length === 0) return [];
         if (this.providers.length === 0) {
-            await new Promise((resolve) => setTimeout(resolve, 800));
-            return clauses.map(() => MOCK_RISK_ANALYSIS);
+            throw new AIProviderError('No AI providers configured. Set OPENAI_API_KEY or another provider key.');
         }
 
         const numbered = clauses
@@ -117,8 +114,8 @@ Return a JSON object with key "results" — an array of ${clauses.length} object
                 const results = Array.isArray(parsed.results) ? parsed.results : [];
                 this.activeProviderIndex = providerIndex;
 
-                while (results.length < clauses.length) {
-                    results.push(MOCK_RISK_ANALYSIS);
+                if (results.length < clauses.length) {
+                    throw new AIProviderError(`Batch response returned ${results.length} of ${clauses.length} clauses`);
                 }
                 return results.slice(0, clauses.length);
             } catch (error: unknown) {
@@ -130,7 +127,7 @@ Return a JSON object with key "results" — an array of ${clauses.length} object
             }
         }
 
-        return clauses.map(() => MOCK_RISK_ANALYSIS);
+        throw new AIProviderError('All AI providers failed to analyze clauses batch.');
     }
 
     /**
@@ -138,8 +135,7 @@ Return a JSON object with key "results" — an array of ${clauses.length} object
      */
     async analyzeClauseRisk(clauseText: string, policy: string = "Standard commercial terms", ragContext?: string): Promise<any> {
         if (this.providers.length === 0) {
-            await new Promise(resolve => setTimeout(resolve, 1000));
-            return MOCK_RISK_ANALYSIS;
+            throw new AIProviderError('No AI providers configured. Set OPENAI_API_KEY or another provider key.');
         }
 
         // Try each provider in order until one succeeds
@@ -185,8 +181,7 @@ Return a JSON object with:
 
                 // If this was the last provider, throw
                 if (i === this.providers.length - 1) {
-                    console.error("❌ All providers failed, using mock response");
-                    return MOCK_RISK_ANALYSIS;
+                    throw new AIProviderError(`All AI providers failed to analyze clause: ${error.message}`, error);
                 }
 
                 // Otherwise, try next provider
@@ -194,7 +189,7 @@ Return a JSON object with:
             }
         }
 
-        return MOCK_RISK_ANALYSIS;
+        throw new AIProviderError('All AI providers failed to analyze clause.');
     }
 
     /**

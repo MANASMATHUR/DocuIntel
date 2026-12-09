@@ -26,13 +26,10 @@ export async function POST(request: NextRequest) {
             dbAvailable = false;
         }
 
-        let existing;
-        if (dbAvailable) {
-            existing = await User.findOne({ email: email.toLowerCase() });
-        } else {
-            const { getFallbackUserByEmail } = await import('@/lib/db/memory-fallback');
-            existing = getFallbackUserByEmail(email.toLowerCase());
+        if (!dbAvailable) {
+            return NextResponse.json({ error: 'Database unavailable' }, { status: 503 });
         }
+        const existing = await User.findOne({ email: email.toLowerCase() });
 
         if (existing) {
             return NextResponse.json(
@@ -43,23 +40,12 @@ export async function POST(request: NextRequest) {
 
         const hashedPassword = await bcrypt.hash(password, 12);
 
-        let user;
-        if (dbAvailable) {
-            user = await User.create({
-                email: email.toLowerCase(),
-                password: hashedPassword,
-                name: name.trim(),
-                accounts: [{ provider: 'credentials', providerAccountId: email.toLowerCase() }],
-            });
-        } else {
-            const { createFallbackUser } = await import('@/lib/db/memory-fallback');
-            user = createFallbackUser({
-                email: email.toLowerCase(),
-                password: hashedPassword,
-                name: name.trim(),
-                role: 'user',
-            });
-        }
+        const user = await User.create({
+            email: email.toLowerCase(),
+            password: hashedPassword,
+            name: name.trim(),
+            accounts: [{ provider: 'credentials', providerAccountId: email.toLowerCase() }],
+        });
 
         const token = await createToken({
             userId: user._id.toString(),

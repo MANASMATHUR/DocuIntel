@@ -30,16 +30,11 @@ export class NegotiationSimulator {
             }];
         }
 
-        // Try AI-generated scenarios first
-        try {
-            const scenarios = await NegotiationSimulator.generateAIScenarios(clauseText, riskScore, policy);
-            if (scenarios.length > 0) return scenarios;
-        } catch (error) {
-            console.warn('AI scenario generation failed, using fallback:', error);
+        const scenarios = await NegotiationSimulator.generateAIScenarios(clauseText, riskScore, policy);
+        if (scenarios.length === 0) {
+            throw new Error('AI scenario generation returned no valid scenarios');
         }
-
-        // Fallback: deterministic scenarios based on risk score
-        return NegotiationSimulator.generateFallbackScenarios(riskScore);
+        return scenarios;
     }
 
     /**
@@ -95,36 +90,5 @@ Return ONLY the JSON array, no other text.`;
                 explanation: String(s.explanation || ''),
             }))
             .slice(0, 3);
-    }
-
-    private static generateFallbackScenarios(riskScore: number): NegotiationScenario[] {
-        const baseImpact = Math.round(riskScore * 75000);
-
-        return [
-            {
-                scenario_id: 'best-case',
-                name: 'Minor Pushback',
-                probability: 30,
-                financial_impact: Math.round(baseImpact * 0.1),
-                counterparty_reaction: 'negotiate',
-                explanation: 'Counterparty requests clarification but accepts the core obligation with minor edits.'
-            },
-            {
-                scenario_id: 'likely-case',
-                name: 'Compromise Required',
-                probability: 50,
-                financial_impact: Math.round(baseImpact * 0.5),
-                counterparty_reaction: 'negotiate',
-                explanation: 'Counterparty rejects the current terms and proposes a reasonable cap or mutual obligation.'
-            },
-            {
-                scenario_id: 'worst-case',
-                name: 'Deal Blocker',
-                probability: 20,
-                financial_impact: Math.round(baseImpact * 1.5),
-                counterparty_reaction: 'reject',
-                explanation: 'Counterparty refuses to sign unless this clause is substantially revised or removed.'
-            }
-        ];
     }
 }

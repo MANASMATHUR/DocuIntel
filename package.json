@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "cd nextjs-app && npm run dev",
     "build": "cd nextjs-app && npm install && npm run build",
-    "start": "cd nextjs-app && npm start",
+    "test:eval": "npx tsx scripts/run-evals.ts",
     "install": "cd nextjs-app && npm install",
     "install:nextjs": "cd nextjs-app && npm install",
     "install:python": "pip install -r requirements.txt"

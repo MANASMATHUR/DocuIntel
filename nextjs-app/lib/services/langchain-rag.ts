@@ -329,32 +329,11 @@ export class LangChainRAGService {
                     });
                 }
             } catch (error) {
-                // Fallback: use mock embeddings if API fails
-                console.warn('Embedding API failed, using mock embeddings');
-                for (const chunk of batch) {
-                    results.push({
-                        ...chunk,
-                        embedding: this.generateMockEmbedding(chunk.content)
-                    });
-                }
+                throw new Error(`Embedding API failed: ${error instanceof Error ? error.message : String(error)}`);
             }
         }
 
         return results;
-    }
-
-    /**
-     * Generates mock embedding for fallback
-     */
-    private generateMockEmbedding(text: string): number[] {
-        // Simple hash-based mock embedding (1536 dimensions to match text-embedding-3-small)
-        const embedding = new Array(1536).fill(0);
-        for (let i = 0; i < text.length; i++) {
-            embedding[i % 1536] += text.charCodeAt(i) / 1000;
-        }
-        // Normalize
-        const magnitude = Math.sqrt(embedding.reduce((sum, val) => sum + val * val, 0));
-        return embedding.map(val => val / magnitude);
     }
 
     /**
@@ -385,7 +364,7 @@ export class LangChainRAGService {
             });
             queryEmbedding = response.data[0].embedding;
         } catch (error) {
-            queryEmbedding = this.generateMockEmbedding(query);
+            throw new Error(`Query embedding API failed: ${error instanceof Error ? error.message : String(error)}`);
         }
         const embeddingLatencyMs = Date.now() - embeddingStart;
 
