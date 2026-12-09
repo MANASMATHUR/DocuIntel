@@ -2,9 +2,14 @@ name: CI
 
 on:
   push:
-    branches: [main, feat/v2-graph]
+    branches: [main]
   pull_request:
     branches: [main]
+
+env:
+  JWT_SECRET: ci-build-secret-minimum-32-characters-long
+  AUTH_SECRET: ci-build-secret-minimum-32-characters-long
+  NEXT_TELEMETRY_DISABLED: '1'
 
 jobs:
   ci:

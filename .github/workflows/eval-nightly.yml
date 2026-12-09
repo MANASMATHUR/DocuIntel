@@ -8,7 +8,7 @@ on:
 jobs:
   eval:
     runs-on: ubuntu-latest
-    if: ${{ secrets.OPENAI_API_KEY != '' }}
+    if: ${{ vars.EVAL_ENABLED == 'true' }}
     defaults:
       run:
         working-directory: nextjs-app

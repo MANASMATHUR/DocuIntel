@@ -15,8 +15,6 @@ function getJwtSecret(): Uint8Array {
     return new TextEncoder().encode(secret);
 }
 
-const JWT_SECRET = getJwtSecret();
-
 // Routes that require authentication
 const PROTECTED_ROUTES = [
     '/api/cases',
@@ -123,7 +121,7 @@ export async function middleware(request: NextRequest) {
 
     if (token) {
         try {
-            const { payload } = await jwtVerify(token, JWT_SECRET);
+            const { payload } = await jwtVerify(token, getJwtSecret());
             user = {
                 userId: payload.userId as string,
                 email: (payload.email as string) || '',

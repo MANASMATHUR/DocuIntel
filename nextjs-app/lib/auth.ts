@@ -12,8 +12,6 @@ function getJwtSecret(): Uint8Array {
     return new TextEncoder().encode(secret);
 }
 
-const JWT_SECRET = getJwtSecret();
-
 const TOKEN_EXPIRY = '7d';
 export const COOKIE_NAME = 'docuintel-token';
 
@@ -29,12 +27,12 @@ export async function createToken(payload: UserPayload): Promise<string> {
         .setProtectedHeader({ alg: 'HS256' })
         .setExpirationTime(TOKEN_EXPIRY)
         .setIssuedAt()
-        .sign(JWT_SECRET);
+        .sign(getJwtSecret());
 }
 
 export async function validateToken(token: string): Promise<{ success: boolean; user?: UserPayload; error?: string }> {
     try {
-        const { payload } = await jwtVerify(token, JWT_SECRET);
+        const { payload } = await jwtVerify(token, getJwtSecret());
         return {
             success: true,
             user: {
