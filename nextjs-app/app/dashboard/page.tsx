@@ -9,6 +9,7 @@ import { NegotiationModal } from '@/components/modals/negotiation-modal';
 import AgentLogs from '@/app/components/AgentLogs';
 import PerformanceDashboard from '@/app/components/PerformanceDashboard';
 import ClauseViewer from '@/app/components/ClauseViewer';
+import { ReviewWorkspace } from '@/components/review/ReviewWorkspace';
 import { useSearchParams } from 'next/navigation';
 import { CaseCollaborationPanel } from '@/components/case-collaboration-panel';
 import { RiskTrendSnapshot } from '@/components/risk-trend-snapshot';
@@ -444,8 +445,60 @@ function DashboardPageContent() {
 
           {/* Other tabs */}
           {activeTab === 'audit' && (
-            <div className="border p-6" style={{ borderColor: 'var(--border)', background: 'var(--bg-card)' }}>
-              {result ? <ClauseViewer clauses={result.clauses} /> : (
+            <div className="border" style={{ borderColor: 'var(--border)', background: 'var(--bg-card)' }}>
+              {result ? (
+                <ReviewWorkspace
+                  header={{
+                    title: result.case_id || 'Contract Review',
+                    pages: result.pages || 1,
+                    counts: {
+                      critical: result.risks?.filter((r: any) => r.severity === 'critical').length ?? 0,
+                      high: result.risks?.filter((r: any) => r.severity === 'high').length ?? 0,
+                      medium: result.risks?.filter((r: any) => r.severity === 'medium').length ?? 0,
+                      low: result.risks?.filter((r: any) => r.severity === 'low').length ?? 0,
+                    },
+                    coverage: {
+                      clausesFound: result.clauses?.length ?? 0,
+                      clausesAssessed: result.risks?.length ?? 0,
+                      unverified: 0,
+                    },
+                    producer: result.analysis_meta?.model || 'gpt-4o-mini',
+                    degradedSummary: result.analysis_meta?.degraded ? String(result.analysis_meta.degraded) : undefined,
+                    durationLabel: result.duration_ms ? `${Math.round(result.duration_ms / 1000)}s` : '—',
+                    costUsd: result.cost_usd ?? 0,
+                    onExport: () => exportReport(),
+                    onSendForSignature: () => {},
+                  }}
+                  normalisedText={(result.clauses || []).map((c: any) => c.text || '').join('\n\n')}
+                  clauses={(() => {
+                    let offset = 0;
+                    return (result.clauses || []).map((c: any, idx: number) => {
+                      const text = c.text || '';
+                      const startOffset = offset;
+                      const endOffset = startOffset + text.length;
+                      offset = endOffset + 2;
+                      const risk = (result.risks || []).find((r: any) => r.clause_id === c.clause_id) || {};
+                      return {
+                        id: c.clause_id || `clause-${idx}`,
+                        type: c.type || 'other',
+                        heading: c.heading || `Clause ${idx + 1}`,
+                        severity: (risk.severity || 'low') as any,
+                        riskScore: Number(risk.risk_score ?? 0),
+                        startOffset,
+                        endOffset,
+                        evidenceOffsets: [],
+                        deviation: risk.deviation || 'not_covered',
+                        playbookRuleId: risk.playbook_rule_id || c.type || 'other',
+                        rationale: risk.rationale || 'No rationale provided.',
+                        evidenceQuotes: risk.evidence_quotes || (text ? [text.slice(0, 120)] : []),
+                        redline: risk.redline
+                          ? { originalQuote: text.slice(0, 120), proposedText: risk.redline, rationale: risk.rationale || '' }
+                          : undefined,
+                      };
+                    });
+                  })()}
+                />
+              ) : (
                 <div className="py-12 text-center" style={{ color: 'var(--text-dim)' }}>
                   <FileText size={32} className="mx-auto mb-3 opacity-40" />
                   <p className="font-semibold">No Document Loaded</p>
