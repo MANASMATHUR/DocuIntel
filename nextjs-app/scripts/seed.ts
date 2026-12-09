@@ -16,8 +16,8 @@ export async function seedDemoWorkspace(options: { reset?: boolean } = {}) {
     let user = await User.findOne({ email: demoEmail });
 
     if (options.reset && user) {
-        await Case.deleteMany({ userId: user._id.toString() });
-        await ClauseTemplate.deleteMany({ userId: user._id.toString() });
+        await Case.deleteMany({ user_id: user._id.toString() });
+        await ClauseTemplate.deleteMany({ user_id: user._id.toString() });
     }
 
     if (!user) {
@@ -47,10 +47,10 @@ export async function seedDemoWorkspace(options: { reset?: boolean } = {}) {
         totalClauses += sections.length;
 
         await Case.findOneAndUpdate(
-            { caseId: c.slug, userId },
+            { case_id: c.slug, user_id: userId },
             {
-                caseId: c.slug,
-                userId,
+                case_id: c.slug,
+                user_id: userId,
                 title: c.title,
                 filename: c.file,
                 source: 'sample',
@@ -75,8 +75,8 @@ export async function seedDemoWorkspace(options: { reset?: boolean } = {}) {
 
     for (const tpl of templates) {
         await ClauseTemplate.findOneAndUpdate(
-            { userId, name: tpl.name },
-            { userId, ...tpl },
+            { user_id: userId, name: tpl.name },
+            { user_id: userId, ...tpl },
             { upsert: true }
         );
     }
