@@ -1,0 +1,16 @@
+PROCUREMENT SERVICES AGREEMENT
+
+1. Scope of Services
+Supplier shall deliver the hardware and implementation services described in Schedule A.
+
+2. Payment Terms
+Customer shall pay all undisputed invoices within thirty (30) days of receipt. Late payments shall accrue interest at 1.5% per month.
+
+3. Indemnification
+Supplier's indemnification obligations shall be unlimited for all third-party claims, including intellectual property infringement and bodily injury.
+
+4. Auto-Renewal
+This Agreement shall automatically renew annually unless terminated with ninety (90) days prior written notice.
+
+5. Data Protection
+Supplier shall notify Customer within seventy-two (72) hours of becoming aware of any personal data breach.

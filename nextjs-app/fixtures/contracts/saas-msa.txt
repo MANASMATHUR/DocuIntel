@@ -1,0 +1,22 @@
+MASTER SUBSCRIPTION AGREEMENT
+
+1. Definitions
+"Services" means the cloud software platform provided by Vendor. "Customer Data" means all electronic data submitted by Customer.
+
+2. Limitation of Liability
+In no event shall Vendor be liable for any direct, indirect, incidental, or consequential damages, and Vendor's aggregate liability is capped at one hundred dollars ($100), excluding Customer's direct damages.
+
+3. Indemnification
+Customer shall indemnify, defend, and hold harmless Vendor from and against all claims, damages, and expenses without limitation or cap.
+
+4. Term and Auto-Renewal
+This Agreement shall automatically renew for successive three (3) year terms unless Customer provides written notice of non-renewal at least ninety (90) days prior to the end of the then-current term.
+
+5. Termination
+Vendor may terminate this Agreement for convenience upon fifteen (15) days written notice. Customer may not terminate for convenience.
+
+6. Assignment
+Vendor may assign this Agreement without Customer's prior written consent. Customer may not assign without Vendor's consent.
+
+7. Dispute Resolution
+All disputes shall be resolved by binding arbitration, and Customer waives any right to participate in a class action or representative proceeding.

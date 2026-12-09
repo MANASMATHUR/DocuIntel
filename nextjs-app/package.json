@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "check:build-safety": "node scripts/check-build-safety.mjs"
+    "check:build-safety": "node scripts/check-build-safety.mjs",
+    "seed": "tsx scripts/seed.ts"
   },
   "dependencies": {
     "@langchain/core": "^1.5.2",
