@@ -7,8 +7,6 @@ on:
     branches: [main]
 
 env:
-  JWT_SECRET: ci-build-secret-minimum-32-characters-long
-  AUTH_SECRET: ci-build-secret-minimum-32-characters-long
   NEXT_TELEMETRY_DISABLED: '1'
 
 jobs:
@@ -27,6 +25,9 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npx tsc --noEmit
+      - run: npm run check:build-safety
       - run: npx tsx --test lib/legal/__tests__/phase1.test.ts lib/graph/__tests__/graph.test.ts lib/graph/__tests__/resume.test.ts lib/graph/__tests__/providers.test.ts lib/graph/__tests__/fallback.test.ts
       - run: npx tsx eval/run.ts --mode fixture
+      # No runtime env here on purpose: the build must be secret-free.
+      # A build that needs a secret hides module-scope clients. See docs/build-safety.md.
       - run: npm run build

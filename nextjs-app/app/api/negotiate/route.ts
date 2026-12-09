@@ -1,9 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import OpenAI from 'openai';
-
-const openai = new OpenAI({
-    apiKey: process.env.OPENAI_API_KEY,
-});
+import { getOpenAI, OpenAIUnavailableError } from '@/lib/openai';
 
 export async function POST(request: NextRequest) {
     try {
@@ -26,7 +22,7 @@ export async function POST(request: NextRequest) {
     The clause being negotiated is: "${clause}".
     Your goal is to be firm but professional. React to the user's attempt to negotiate this clause based on your persona.`;
 
-        const response = await openai.chat.completions.create({
+        const response = await getOpenAI().chat.completions.create({
             model: process.env.AUTOLAWYER_MODEL || 'gpt-4o-mini',
             messages: [
                 { role: 'system', content: systemPrompt },

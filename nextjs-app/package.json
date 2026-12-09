@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "check:build-safety": "node scripts/check-build-safety.mjs"
   },
   "dependencies": {
     "@langchain/core": "^1.5.2",

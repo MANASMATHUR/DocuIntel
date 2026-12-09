@@ -10,12 +10,7 @@
  * @module lib/services/langchain-rag
  */
 
-import OpenAI from 'openai';
-
-// Initialize OpenAI client for embeddings and completions
-const openai = new OpenAI({
-    apiKey: process.env.OPENAI_API_KEY,
-});
+import { getOpenAI } from '@/lib/openai';
 
 /**
  * Document chunk after segmentation
@@ -317,7 +312,7 @@ export class LangChainRAGService {
             const texts = batch.map(c => c.content);
 
             try {
-                const response = await openai.embeddings.create({
+                const response = await getOpenAI().embeddings.create({
                     model: this.embeddingModel,
                     input: texts,
                 });
@@ -358,7 +353,7 @@ export class LangChainRAGService {
         let queryEmbedding: number[];
 
         try {
-            const response = await openai.embeddings.create({
+            const response = await getOpenAI().embeddings.create({
                 model: this.embeddingModel,
                 input: query,
             });
@@ -429,7 +424,7 @@ CONTEXT:
 ${contextString}`;
 
         try {
-            const response = await openai.chat.completions.create({
+            const response = await getOpenAI().chat.completions.create({
                 model: this.completionModel,
                 messages: [
                     { role: 'system', content: systemPrompt },
