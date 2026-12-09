@@ -22,26 +22,48 @@
 
 DocuIntel is an agentic legal contract analysis platform built with Next.js 14 and LangGraph.js. Upload a PDF, DOCX, or TXT contract and get a traceable risk audit: clause-by-clause risk scoring with verbatim evidence quotes, redline suggestions, negotiation simulations, branded PDF reports, and e-signature workflows. Built for legal teams, solo practitioners, and anyone who reviews contracts.
 
-## Measured Evaluation (v2 Graph)
+---
 
-Run `npx tsx --env-file=.env.local eval/run.ts --mode live` inside `nextjs-app`:
+## System Architecture & LangGraph.js Pipeline
 
-| Metric | Measured Value |
-| --- | --- |
-| `citationFaithfulness` | `1.00` (100% verbatim-verified quotes) |
-| `redlineValidity` | `1.00` (100% verbatim `originalQuote`) |
-| `runReliability` | `1.00` (0 typed failures) |
-| `modelCallCount` | `10` (across 2 fixtures, `15396 ms`) |
+Every uploaded contract is processed by a typed, checkpointed **LangGraph.js** state graph (`nextjs-app/lib/graph/workflow.ts`) that separates deterministic parsing from LLM judgment:
 
-## Running with a local model
-
-```bash
-ollama pull qwen2.5:7b
-ollama serve
-# Optional: set LOCAL_LLM_BASE_URL=http://127.0.0.1:11434 and LOCAL_LLM_MODEL=qwen2.5:7b
+```mermaid
+flowchart LR
+    A["ingest\n(normalise + pageMap)"] --> B["structure\n(heading & section tree)"]
+    B --> C["segment\n(stable clause spans)"]
+    C --> D["classify\n(23-type ClauseType enum)"]
+    D -->|"Send fan-out"| E["assess\n(per-clause risk + playbook)"]
+    E -->|"Send fan-out (high/critical)"| F["redline\n(structured diff)"]
+    E -->|"low/medium"| G["review\n(coverage & coherence)"]
+    F --> G
+    G --> H["aggregate\n(verified summary)"]
 ```
 
-Local models are restricted to `segment` and `classify` tasks; on Vercel serverless deployments the local slot is reported as unreachable (`no_local_host`).
+### How Each Stage Works
+1. **Deterministic Ingestion & Structure (`ingest`, `structure`, `segment`)**: Normalises text, builds a page-offset map (`buildPageMap`), and detects numbered/ALL-CAPS headings (`detectSections`) so every clause has exact `[startOffset, endOffset]` character spans.
+2. **Closed-Taxonomy Classification (`classify`)**: Maps each clause onto a closed 23-type `ClauseType` enum (`indemnity`, `limitation_of_liability`, `termination`, `auto_renewal`, `data_protection`, etc.) using Zod-validated structured outputs.
+3. **Playbook-Grounded Risk Assessment (`assess`)**: Fans out per clause via LangGraph `Send`. Evaluates deviation from the playbook (`at_preferred`, `within_fallback`, `beyond_fallback`, `red_line`, `not_covered`). Severity (`low`, `medium`, `high`, `critical`) is derived deterministically in code via `deriveSeverity(riskScore)`—never sampled from the LLM.
+4. **Verbatim Citation Verification**: Every evidence quote is checked against the normalised document text (`verifyEvidenceQuote`) with whitespace and smart-quote normalisation. Unverified claims are flagged `unverified: true` and excluded from the executive summary.
+5. **Structured Redlines & Review (`redline`, `review`, `aggregate`)**: High and critical clauses receive word-level redline diffs (`originalQuote` → `proposedText`) that must also pass verbatim verification. The `review` node checks coverage and coherence before `aggregate` computes final counts.
+
+---
+
+## Multi-Provider Routing & Attribution
+
+```mermaid
+flowchart TD
+    Req["Structured LLM Call\n(includeRaw: true)"] --> Primary["Primary: OpenAI\n(maxRetries: 0 + .withRetry)"]
+    Primary -->|Success| Attr["producerOf(AIMessage)\nRecord provider & usage"]
+    Primary -->|"503 / 429 / Circuit Open"| Fallback["Fallback: xAI Grok\n(baseURL: api.x.ai/v1)"]
+    Fallback -->|Success| Degraded["Mark degraded: true\nRecord providerSwitches"]
+    Fallback -->|All Failed| Blocked["NoProviderAvailableError\nRun status: blocked"]
+    Degraded -->|">40% fallback"| Gate["Block export until\nreviewer acknowledges"]
+```
+
+- **No Silent Fallbacks**: Every `AIMessage` is inspected by `producerOf()` to record which provider and model actually answered.
+- **Circuit Breaker**: 3 consecutive failures open a provider's circuit for 60 seconds before half-opening.
+- **Export Gate**: If more than 40% of a run's assessments come from a fallback provider, final report export is blocked until explicitly acknowledged.
 
 **Core workflow:**
 
