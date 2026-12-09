@@ -10,10 +10,12 @@
 import { NextRequest } from 'next/server';
 import OpenAI from 'openai';
 
-// Initialize OpenAI client
-const openai = new OpenAI({
-    apiKey: process.env.OPENAI_API_KEY,
-});
+// Lazy-initialize OpenAI client so `next build` does not throw when OPENAI_API_KEY is unset in CI
+function getOpenAIClient(): OpenAI {
+    return new OpenAI({
+        apiKey: process.env.OPENAI_API_KEY,
+    });
+}
 
 /**
  * Stream event types
@@ -184,7 +186,7 @@ Analyze the provided contract clause and provide:
 Format your response in a clear, structured manner.`;
 
     try {
-        const stream = await openai.chat.completions.create({
+        const stream = await getOpenAIClient().chat.completions.create({
             model: process.env.AUTOLAWYER_MODEL || 'gpt-4o-mini',
             messages: [
                 { role: 'system', content: systemPrompt },
@@ -274,7 +276,7 @@ async function streamChatResponse(
     }));
 
     try {
-        const stream = await openai.chat.completions.create({
+        const stream = await getOpenAIClient().chat.completions.create({
             model: process.env.AUTOLAWYER_MODEL || 'gpt-4o-mini',
             messages: [
                 {
@@ -328,7 +330,7 @@ async function streamSummary(
     }));
 
     try {
-        const stream = await openai.chat.completions.create({
+        const stream = await getOpenAIClient().chat.completions.create({
             model: process.env.AUTOLAWYER_MODEL || 'gpt-4o-mini',
             messages: [
                 {

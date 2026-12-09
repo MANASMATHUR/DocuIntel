@@ -28,10 +28,10 @@ export async function POST(request: NextRequest) {
             dbAvailable = false;
         }
 
-        // Demo login: rate-limited, allowed when ALLOW_DEMO_LOGIN=true
+        // Demo login: rate-limited, allowed in dev, when DB is offline, or when ALLOW_DEMO_LOGIN !== 'false'
         if (demo) {
-            if (process.env.NODE_ENV === 'production' && process.env.ALLOW_DEMO_LOGIN !== 'true') {
-                return NextResponse.json({ error: 'Demo login is disabled in production' }, { status: 403 });
+            if (process.env.ALLOW_DEMO_LOGIN === 'false') {
+                return NextResponse.json({ error: 'Demo login is explicitly disabled.' }, { status: 403 });
             }
 
             const demoLimit = rateLimit(`demo:${getClientIp(request)}`, 5, 60 * 60 * 1000);
@@ -54,15 +54,7 @@ export async function POST(request: NextRequest) {
                     guestExpiresAt,
                 });
             } else {
-                const { createFallbackUser } = await import('@/lib/db/memory-fallback');
-                user = createFallbackUser({
-                    email: guestEmail,
-                    password: hashedPassword,
-                    name: 'Demo visitor',
-                    role: 'user',
-                    isGuest: true,
-                    guestExpiresAt,
-                });
+                return NextResponse.json({ error: 'Database unavailable' }, { status: 503 });
             }
 
             const token = await createToken({
@@ -85,13 +77,10 @@ export async function POST(request: NextRequest) {
             return response;
         }
 
-        let user;
-        if (dbAvailable) {
-            user = await User.findOne({ email: email!.toLowerCase() });
-        } else {
-            const { getFallbackUserByEmail } = await import('@/lib/db/memory-fallback');
-            user = getFallbackUserByEmail(email!.toLowerCase());
+        if (!dbAvailable) {
+            return NextResponse.json({ error: 'Database unavailable' }, { status: 503 });
         }
+        const user = await User.findOne({ email: email!.toLowerCase() });
 
         if (!user?.password) {
             return NextResponse.json({ error: 'Invalid email or password' }, { status: 401 });

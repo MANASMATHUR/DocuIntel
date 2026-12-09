@@ -4,11 +4,16 @@ import { jwtVerify } from 'jose';
 import { COOKIE_NAME, getCookieClearOptions } from '@/lib/auth';
 import { rateLimit, getClientIp } from '@/lib/rate-limit';
 
-const DEV_SECRET = 'docuintel-dev-secret-change-in-prod';
-
-const JWT_SECRET = new TextEncoder().encode(
-    process.env.JWT_SECRET || process.env.AUTH_SECRET || DEV_SECRET
-);
+function getJwtSecret(): Uint8Array {
+    const secret = process.env.JWT_SECRET || process.env.AUTH_SECRET;
+    if (!secret) {
+        if (process.env.NODE_ENV === 'test') {
+            return new TextEncoder().encode('test-jwt-secret');
+        }
+        throw new Error('JWT_SECRET or AUTH_SECRET environment variable must be set');
+    }
+    return new TextEncoder().encode(secret);
+}
 
 // Routes that require authentication
 const PROTECTED_ROUTES = [
@@ -116,7 +121,7 @@ export async function middleware(request: NextRequest) {
 
     if (token) {
         try {
-            const { payload } = await jwtVerify(token, JWT_SECRET);
+            const { payload } = await jwtVerify(token, getJwtSecret());
             user = {
                 userId: payload.userId as string,
                 email: (payload.email as string) || '',

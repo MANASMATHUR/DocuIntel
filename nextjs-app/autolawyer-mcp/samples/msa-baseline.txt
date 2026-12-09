@@ -1,5 +1,0 @@
-SECTION 1: TERM. The agreement lasts 12 months and auto-renews.
-
-SECTION 2: LIABILITY. No cap is specified; indemnity is uncapped.
-
-SECTION 3: DATA PRIVACY. Provider shall implement reasonable safeguards.

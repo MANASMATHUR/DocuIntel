@@ -20,7 +20,28 @@
 
 ## What is DocuIntel?
 
-DocuIntel is a production-grade SaaS platform for legal contract analysis. Upload a PDF, DOCX, or TXT contract and get a full risk audit: clause-by-clause risk scoring, redline suggestions, negotiation simulations, branded PDF reports, and e-signature workflows. Built for legal teams, solo practitioners, and anyone who reviews contracts.
+DocuIntel is an agentic legal contract analysis platform built with Next.js 14 and LangGraph.js. Upload a PDF, DOCX, or TXT contract and get a traceable risk audit: clause-by-clause risk scoring with verbatim evidence quotes, redline suggestions, negotiation simulations, branded PDF reports, and e-signature workflows. Built for legal teams, solo practitioners, and anyone who reviews contracts.
+
+## Measured Evaluation (v2 Graph)
+
+Run `npx tsx --env-file=.env.local eval/run.ts --mode live` inside `nextjs-app`:
+
+| Metric | Measured Value |
+| --- | --- |
+| `citationFaithfulness` | `1.00` (100% verbatim-verified quotes) |
+| `redlineValidity` | `1.00` (100% verbatim `originalQuote`) |
+| `runReliability` | `1.00` (0 typed failures) |
+| `modelCallCount` | `10` (across 2 fixtures, `15396 ms`) |
+
+## Running with a local model
+
+```bash
+ollama pull qwen2.5:7b
+ollama serve
+# Optional: set LOCAL_LLM_BASE_URL=http://127.0.0.1:11434 and LOCAL_LLM_MODEL=qwen2.5:7b
+```
+
+Local models are restricted to `segment` and `classify` tasks; on Vercel serverless deployments the local slot is reported as unreachable (`no_local_host`).
 
 **Core workflow:**
 

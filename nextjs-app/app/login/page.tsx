@@ -63,7 +63,7 @@ function LoginForm() {
         }
     };
 
-    const showDemo = process.env.NODE_ENV !== 'production' || process.env.NEXT_PUBLIC_ALLOW_DEMO_LOGIN === 'true';
+    const showDemo = process.env.NEXT_PUBLIC_ALLOW_DEMO_LOGIN !== 'false';
 
     return (
         <div className="min-h-screen bg-bg flex items-center justify-center px-4">
