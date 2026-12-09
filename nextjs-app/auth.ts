@@ -9,15 +9,23 @@ import { upsertOAuthUser, linkCredentialsUser } from '@/lib/auth/oauth-user';
 
 const DEV_SECRET = 'docuintel-dev-secret-change-in-prod';
 
+const isBuildPhase = process.env.NEXT_PHASE === 'phase-production-build';
+
 function getAuthSecret(): string {
-    const secret = process.env.AUTH_SECRET || process.env.JWT_SECRET || DEV_SECRET;
+    const secret = process.env.AUTH_SECRET || process.env.JWT_SECRET;
+
+    // `next build` imports this module to collect page data and serves no
+    // requests, so a placeholder is safe here. The check below still fails the
+    // first real request in production if the secret is missing.
+    if (isBuildPhase) return secret ?? DEV_SECRET;
+
     if (
         process.env.NODE_ENV === 'production' &&
         (!secret || secret === DEV_SECRET)
     ) {
         throw new Error('AUTH_SECRET or JWT_SECRET must be set in production');
     }
-    return secret;
+    return secret ?? DEV_SECRET;
 }
 
 const applePrivateKey = process.env.AUTH_APPLE_PRIVATE_KEY?.replace(/\\n/g, '\n');

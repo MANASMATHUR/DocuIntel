@@ -9,7 +9,7 @@ const PATTERNS = [
         reason: 'Top-level client construction (breaks secret-free `next build`)',
     },
     {
-        regex: /^(?:export\s+)?(?:const\s+\w+\s*=\s*)?(?:getJwtSecret|assertProductionSecrets)\s*\(/,
+        regex: /^(?:export\s+)?(?:const\s+\w+\s*=\s*)?(?:getAuthSecret|getJwtSecret|assertProductionSecrets)\s*\(/,
         reason: 'Top-level env/secret validation (breaks secret-free `next build`)',
     },
 ];
